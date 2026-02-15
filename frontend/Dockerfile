@@ -3,10 +3,8 @@
 FROM node:20-slim AS base
 
 # Install dependencies only when needed
+
 FROM base AS deps
-# Check https://github.com/nodejs/docker-node/tree/b4117f9333da4138b03a546ec926ef50a31506c3#nodealpine to understand why libc6-compat might be needed.
-# USER root
-# RUN apk add --no-cache libc6-compat
 WORKDIR /app
 
 # Install dependencies based on the preferred package manager
@@ -17,12 +15,11 @@ RUN sed -i 's/const family = familySync();/const family = "glibc";/' node_module
 
 # Dev stage for local development
 FROM base AS dev
-# USER root
-# RUN apk add --no-cache libc6-compat
 WORKDIR /app
 COPY package.json package-lock.json* ./
 RUN npm install
 # Patch lightningcss to force glibc on Linux ARM64
+
 RUN sed -i 's/const family = familySync();/const family = "glibc";/' node_modules/lightningcss/node/index.js
 COPY . .
 CMD ["npm", "run", "dev"]

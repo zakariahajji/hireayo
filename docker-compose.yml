@@ -4,7 +4,6 @@ services:
       context: ./frontend
       dockerfile: Dockerfile
       target: dev
-    # image: hireayo-frontend-dev
     working_dir: /app
     volumes:
       - ./frontend:/app
