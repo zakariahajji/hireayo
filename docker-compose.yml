@@ -3,11 +3,8 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
-                   # But our Dockerfile has 'deps', 'builder', 'runner'.
-                   # For local dev, we might want to mount volumes and use 'npm run dev'.
-                   # Let's adjust this to use a simple node image or a specific dev stage if we had one.
-                   # Actually, let's just use the 'base' or 'deps' and override command.
-    image: node:20-alpine
+      target: dev
+    # image: hireayo-frontend-dev
     working_dir: /app
     volumes:
       - ./frontend:/app
@@ -16,6 +13,7 @@ services:
       - "3000:3000"
     command: npm run dev
     environment:
+      - NODE_ENV=development
       - NEXT_PUBLIC_API_URL=http://localhost:8000
     depends_on:
       - backend

@@ -70,3 +70,9 @@ uv run uvicorn main:app --reload
 make lint
 make format
 ```
+
+## Troubleshooting
+### Docker Build on Apple Silicon
+If you encounter `lightningcss` errors related to `musl` vs `glibc`:
+- The `frontend/Dockerfile` includes a patch to force `glibc` detection for `lightningcss`.
+- Ensure you are using `node:20-slim` (Debian) base image, not Alpine.
