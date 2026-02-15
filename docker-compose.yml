@@ -1,0 +1,44 @@
+services:
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+                   # But our Dockerfile has 'deps', 'builder', 'runner'.
+                   # For local dev, we might want to mount volumes and use 'npm run dev'.
+                   # Let's adjust this to use a simple node image or a specific dev stage if we had one.
+                   # Actually, let's just use the 'base' or 'deps' and override command.
+    image: node:20-alpine
+    working_dir: /app
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    ports:
+      - "3000:3000"
+    command: npm run dev
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:8000
+    depends_on:
+      - backend
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    volumes:
+      - ./backend:/app
+      # mount uv cache if desired, or rebuild
+    ports:
+      - "8000:8000"
+    command: uv run uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+    environment:
+      - ENVIRONMENT=development
+
+  agent:
+    build:
+      context: ./agent
+      dockerfile: Dockerfile
+    volumes:
+      - ./agent:/app
+    environment:
+      - PYTHONUNBUFFERED=1
+    # No ports exposed for agent yet, assuming it communicates via backend or queue
